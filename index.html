@@ -259,9 +259,17 @@
     </section>
 
     <section class="panel">
-      <div class="section-title">ATTENDANCE SESSION</div>
+      <div class="section-title">SELECT ATTENDANCE DAY AND SESSION</div>
 
-      <label for="session">SELECT SESSION</label>
+      <label for="attendanceDay">SELECT DAY</label>
+      <select id="attendanceDay">
+        <option value="1">DAY 1</option>
+        <option value="2">DAY 2</option>
+        <option value="3">DAY 3</option>
+        <option value="4">DAY 4</option>
+      </select>
+
+      <label for="session" style="margin-top:14px;">SELECT SESSION</label>
       <select id="session">
         <option value="MORNING_IN">MORNING IN — 7:00 AM</option>
         <option value="MORNING_OUT">MORNING OUT — 12:00 PM</option>
@@ -311,7 +319,7 @@
 
   
 const API_URL =
-  "https://script.google.com/macros/s/AKfycbw0rc_7b_nzbDqjG8KxeVeloFKWbMXOef4rpYTx85WijqP3BBQJ6m_YnNidig2L7vVH/exec";
+  "https://script.google.com/macros/s/AKfycbwRhV9tpFvo8Vo2h3Bj68fHSrfMr8X4ktnlfyqKEvbWOltZUbsJAPSg8vKZwp2wQ2EqLQ/exec";
 
 
   // ==========================================
@@ -632,6 +640,7 @@ const API_URL =
       const data = await apiCall({
         action: "record",
         id: studentId,
+        day: document.getElementById("attendanceDay").value,
         session: selectedSession
       });
 
@@ -639,7 +648,7 @@ const API_URL =
         const duplicate = data && data.duplicate;
 
         showResult(
-          duplicate ? "Already Recorded" : "Attendance Not Saved",
+          duplicate ? "ALREADY SCAN ONCE" : "Attendance Not Saved",
           escapeHTML(
             data && data.message
               ? data.message
@@ -663,6 +672,7 @@ const API_URL =
             </div>
 
             <div class="record-details">
+              <div>Selected Day: <strong>DAY ${escapeHTML(data.day || document.getElementById("attendanceDay").value)}</strong></div>
               <div>Session: <strong>${escapeHTML(data.session || selectedSession)}</strong></div>
               <div>Date: <strong>${escapeHTML(data.date || "")}</strong></div>
               <div>Time: <strong>${escapeHTML(data.time || "")}</strong></div>
