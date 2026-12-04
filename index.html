@@ -1,10 +1,10 @@
-
 <!DOCTYPE html>
 <html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>JAVA TEAM | Attendance</title>
+
   <script src="https://unpkg.com/html5-qrcode"></script>
 
   <style>
@@ -142,9 +142,7 @@
       border-radius: 10px;
     }
 
-    #reader video {
-      border-radius: 10px;
-    }
+    #reader video { border-radius: 10px; }
 
     #result {
       margin-top: 17px;
@@ -262,7 +260,7 @@
 
 <script>
   const API_URL =
-    'https://script.google.com/macros/s/AKfycbx_zf1DVuTvuqy_Khjhj7Op4oT5K2nRWYwwHPNDkaKBBwLb1tAIQ3x9Rd7R1XTipPOVqw/exec';
+    'https://script.google.com/macros/s/AKfycbzZ8mM9-akGBUeYrQD20kwhgUYtT_LGtEM5-rZZLeD6PHzYBj1mxVsR5Au_ufpLnygsgA/exec';
 
   let scanner = null;
   let scannerRunning = false;
@@ -301,7 +299,10 @@
 
       showResult('SCANNER ACTIVE — Please scan a member QR code.', 'info');
     }).catch(function(error) {
-      showResult('Unable to open camera. Please allow camera access. ' + error, 'error');
+      showResult(
+        'Unable to open camera. Please allow camera access. ' + error,
+        'error'
+      );
     });
   }
 
@@ -310,8 +311,10 @@
 
     scanner.stop().then(function() {
       scannerRunning = false;
+
       document.getElementById('startButton').disabled = false;
       document.getElementById('stopButton').disabled = true;
+
       showResult('SCANNER STOPPED.', 'info');
     }).catch(function(error) {
       showResult('Could not stop scanner: ' + error, 'error');
