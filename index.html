@@ -4,126 +4,265 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>QR Attendance System</title>
-
+  <title>JAVA TEAM | Attendance</title>
   <script src="https://unpkg.com/html5-qrcode"></script>
 
   <style>
     * { box-sizing: border-box; }
 
     body {
-      font-family: Arial, sans-serif;
-      background: #f2f5f9;
       margin: 0;
-      padding: 20px;
-      color: #222;
+      padding: 22px 15px;
+      min-height: 100vh;
+      background: #ededed;
+      color: #111;
+      font-family: Arial, Helvetica, sans-serif;
     }
 
-    .container {
-      max-width: 520px;
-      margin: auto;
+    .app {
+      max-width: 500px;
+      margin: 0 auto;
       background: white;
-      padding: 22px;
-      border-radius: 14px;
-      box-shadow: 0 3px 12px #0001;
+      border: 1px solid #ddd;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 12px 35px #00000012;
     }
 
-    h1 { text-align: center; font-size: 24px; }
+    .hero {
+      background: #080808;
+      color: white;
+      text-align: center;
+      padding: 32px 20px 28px;
+    }
+
+    .logo {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      border: 2px solid white;
+      border-radius: 50%;
+      font-size: 27px;
+      font-weight: 900;
+      letter-spacing: -2px;
+    }
+
+    .hero h1 {
+      font-size: 28px;
+      letter-spacing: 4px;
+      margin: 0;
+      font-weight: 900;
+    }
+
+    .hero p {
+      margin: 9px 0 0;
+      font-size: 10px;
+      color: #ccc;
+      letter-spacing: 3px;
+    }
+
+    .content { padding: 24px; }
+
+    .intro {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .intro h2 {
+      font-size: 19px;
+      margin: 0 0 7px;
+    }
+
+    .intro p {
+      color: #777;
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .field { margin-bottom: 17px; }
 
     label {
       display: block;
-      font-weight: bold;
-      margin-top: 15px;
-      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      margin-bottom: 8px;
     }
 
-    select, button {
+    select {
       width: 100%;
-      padding: 13px;
-      font-size: 16px;
-      border-radius: 7px;
-      border: 1px solid #ccc;
+      padding: 14px;
+      border: 1px solid #cfcfcf;
+      border-radius: 8px;
+      background: white;
+      color: #111;
+      font-size: 15px;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: #111;
+      box-shadow: 0 0 0 2px #11111112;
     }
 
     button {
-      background: #1769aa;
+      width: 100%;
+      padding: 15px;
+      border: 1px solid #080808;
+      border-radius: 8px;
+      background: #080808;
       color: white;
-      border: none;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
       cursor: pointer;
-      margin-top: 12px;
+      margin-top: 10px;
+      transition: .2s;
     }
 
-    button:disabled { opacity: .5; cursor: not-allowed; }
+    button:hover { background: #333; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
 
-    #reader { width: 100%; margin-top: 18px; }
+    .stop-button {
+      background: white;
+      color: #111;
+    }
+
+    .stop-button:hover {
+      background: #eee;
+      color: #111;
+    }
+
+    #reader {
+      width: 100%;
+      margin: 20px auto 0;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    #reader video {
+      border-radius: 10px;
+    }
 
     #result {
-      padding: 13px;
-      margin-top: 15px;
-      border-radius: 7px;
+      margin-top: 17px;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
       text-align: center;
-      font-weight: bold;
+      font-size: 13px;
+      line-height: 1.5;
+      font-weight: 700;
       overflow-wrap: anywhere;
     }
 
-    .success { background: #d9ead3; color: #274e13; }
-    .error { background: #f4cccc; color: #990000; }
-    .info { background: #d9eaf7; color: #134f75; }
+    .info { background: #f5f5f5; color: #333; }
+    .success { background: #ededed; color: #111; border-color: #111 !important; }
+    .error { background: #fff; color: #111; border-color: #888 !important; }
 
-    .admin-button { background: #555; margin-top: 22px; }
+    .divider {
+      height: 1px;
+      background: #e5e5e5;
+      margin: 23px 0;
+    }
 
-    .small {
+    .admin-button {
+      background: white;
+      color: #111;
+      border: 1px solid #111;
+    }
+
+    .admin-button:hover {
+      background: #111;
+      color: white;
+    }
+
+    .footer {
+      background: #080808;
+      color: #aaa;
       text-align: center;
-      font-size: 12px;
-      color: #666;
-      margin-top: 14px;
+      padding: 15px;
+      font-size: 9px;
+      letter-spacing: 2px;
+    }
+
+    @media(max-width: 380px) {
+      .content { padding: 18px; }
+      .hero h1 { font-size: 24px; }
     }
   </style>
 </head>
 
 <body>
-<div class="container">
+<div class="app">
 
-  <h1>QR Attendance System</h1>
+  <header class="hero">
+    <div class="logo">J</div>
+    <h1>JAVA TEAM</h1>
+    <p>ATTENDANCE SYSTEM</p>
+  </header>
 
-  <label for="day">Select Day</label>
-  <select id="day">
-    <option value="Day 1">Day 1</option>
-    <option value="Day 2">Day 2</option>
-    <option value="Day 3">Day 3</option>
-    <option value="Day 4">Day 4</option>
-  </select>
+  <main class="content">
 
-  <label for="session">Select Attendance Session</label>
-  <select id="session">
-    <option value="MORNING_IN">Morning IN</option>
-    <option value="MORNING_OUT">Morning OUT</option>
-    <option value="AFTERNOON_IN">Afternoon IN</option>
-    <option value="AFTERNOON_OUT">Afternoon OUT</option>
-  </select>
+    <div class="intro">
+      <h2>Member Attendance</h2>
+      <p>Scan your QR code to record your attendance.</p>
+    </div>
 
-  <button id="startButton" onclick="startScanner()">Start QR Scanner</button>
-  <button id="stopButton" onclick="stopScanner()" disabled>Stop Scanner</button>
+    <div class="field">
+      <label for="day">SELECT ATTENDANCE DAY</label>
+      <select id="day">
+        <option value="Day 1">DAY 1</option>
+        <option value="Day 2">DAY 2</option>
+        <option value="Day 3">DAY 3</option>
+        <option value="Day 4">DAY 4</option>
+      </select>
+    </div>
 
-  <div id="reader"></div>
+    <div class="field">
+      <label for="session">SELECT SESSION</label>
+      <select id="session">
+        <option value="MORNING_IN">MORNING IN</option>
+        <option value="MORNING_OUT">MORNING OUT</option>
+        <option value="AFTERNOON_IN">AFTERNOON IN</option>
+        <option value="AFTERNOON_OUT">AFTERNOON OUT</option>
+      </select>
+    </div>
 
-  <div id="result" class="info">
-    Select the day and session, then start scanning.
-  </div>
+    <button id="startButton" onclick="startScanner()">
+      START QR SCANNER
+    </button>
 
-  <button class="admin-button" onclick="openAdmin()">
-    Manage Stored Records / Print Attendance
-  </button>
+    <button id="stopButton" class="stop-button"
+      onclick="stopScanner()" disabled>
+      STOP SCANNER
+    </button>
 
-  <div class="small">
-    Scan each member's QR code once per session.
-  </div>
+    <div id="reader"></div>
+
+    <div id="result" class="info">
+      READY TO SCAN — Select the day and session first.
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="admin-button" onclick="openAdmin()">
+      ADMIN PANEL / PRINT ATTENDANCE
+    </button>
+
+  </main>
+
+  <footer class="footer">
+    JAVA TEAM • OFFICIAL ATTENDANCE RECORD
+  </footer>
 
 </div>
 
 <script>
   const API_URL =
-    'https://script.google.com/macros/s/AKfycbzjBRPXGQtmGY4c8XVn9d7nsdSEgyi2aVxEfznHiz6H-0IM_QbGHohwR712el9kszUHnw/exec';
+    'https://script.google.com/macros/s/AKfycbx5sshwDhSy6Nu5EMkfZSEkRLmTOdhNiSYKSnIKqOUUc5d3FK2EE8kxDToXfGbizHXa/exec';
 
   let scanner = null;
   let scannerRunning = false;
@@ -147,17 +286,22 @@
 
     scanner.start(
       { facingMode: 'environment' },
-      { fps: 10, qrbox: { width: 250, height: 250 } },
+      {
+        fps: 10,
+        qrbox: { width: 250, height: 250 }
+      },
       onScanSuccess,
       function() {}
     ).then(function() {
       scannerRunning = true;
       scanLocked = false;
+
       document.getElementById('startButton').disabled = true;
       document.getElementById('stopButton').disabled = false;
-      showResult('Scanner started. Scan a QR code.', 'info');
+
+      showResult('SCANNER ACTIVE — Please scan a member QR code.', 'info');
     }).catch(function(error) {
-      showResult('Could not start camera. Allow camera access. ' + error, 'error');
+      showResult('Unable to open camera. Please allow camera access. ' + error, 'error');
     });
   }
 
@@ -168,7 +312,7 @@
       scannerRunning = false;
       document.getElementById('startButton').disabled = false;
       document.getElementById('stopButton').disabled = true;
-      showResult('Scanner stopped.', 'info');
+      showResult('SCANNER STOPPED.', 'info');
     }).catch(function(error) {
       showResult('Could not stop scanner: ' + error, 'error');
     });
@@ -183,7 +327,8 @@
     const day = document.getElementById('day').value;
     const session = document.getElementById('session').value;
 
-    showResult('Recording attendance for ' + studentId + '...', 'info');
+    showResult('RECORDING ATTENDANCE FOR ' + studentId + '...', 'info');
+
     sendAttendance(studentId, day, session);
   }
 
@@ -196,14 +341,17 @@
 
     const timeout = setTimeout(function() {
       cleanup();
-      showResult('Request timed out. Try scanning again.', 'error');
+      showResult('REQUEST TIMED OUT. Please scan again.', 'error');
       scanLocked = false;
     }, 20000);
 
     function cleanup() {
       clearTimeout(timeout);
       delete window[callbackName];
-      if (script.parentNode) script.parentNode.removeChild(script);
+
+      if (script.parentNode) {
+        script.parentNode.removeChild(script);
+      }
     }
 
     window[callbackName] = function(response) {
@@ -211,18 +359,19 @@
 
       if (response && response.success) {
         showResult(
-          'SUCCESS! ' + response.name +
-          ' | ' + response.day +
-          ' | ' + response.session +
-          ' | ' + response.status +
-          ' | ' + response.time,
+          'ATTENDANCE RECORDED! ' +
+          response.name + ' | ' +
+          response.day + ' | ' +
+          response.session + ' | ' +
+          response.status + ' | ' +
+          response.time,
           'success'
         );
       } else {
         showResult(
           response && response.message
             ? response.message
-            : 'Could not record attendance.',
+            : 'Unable to record attendance.',
           'error'
         );
       }
@@ -244,7 +393,7 @@
 
     script.onerror = function() {
       cleanup();
-      showResult('Could not connect to the attendance server.', 'error');
+      showResult('CONNECTION ERROR. Please try again.', 'error');
       scanLocked = false;
     };
 
@@ -255,5 +404,6 @@
     window.open(API_URL + '?page=admin', '_blank');
   }
 </script>
+
 </body>
 </html>
