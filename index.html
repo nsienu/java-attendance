@@ -1,10 +1,10 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JAVA Attendance Scanner</title>
+  <title>QR Attendance System</title>
 
   <script src="https://unpkg.com/html5-qrcode"></script>
 
@@ -12,277 +12,248 @@
     * { box-sizing: border-box; }
 
     body {
+      font-family: Arial, sans-serif;
+      background: #f2f5f9;
       margin: 0;
       padding: 20px;
-      background: #080808;
-      color: #fff;
-      font-family: Arial, sans-serif;
+      color: #222;
     }
 
     .container {
-      max-width: 600px;
+      max-width: 520px;
       margin: auto;
-      text-align: center;
-    }
-
-    h1 { margin-bottom: 8px; }
-
-    .subtitle {
-      color: #aaa;
-      margin-bottom: 22px;
-    }
-
-    .panel {
-      background: #181818;
-      border: 1px solid #333;
+      background: white;
+      padding: 22px;
       border-radius: 14px;
-      padding: 18px;
-      margin: 16px 0;
+      box-shadow: 0 3px 12px #0001;
     }
+
+    h1 { text-align: center; font-size: 24px; }
 
     label {
       display: block;
-      text-align: left;
-      margin: 12px 0 6px;
-      color: #ccc;
+      font-weight: bold;
+      margin-top: 15px;
+      margin-bottom: 6px;
     }
 
-    select, input {
+    select, button {
       width: 100%;
       padding: 13px;
-      background: #292929;
-      color: white;
-      border: 1px solid #555;
-      border-radius: 8px;
       font-size: 16px;
+      border-radius: 7px;
+      border: 1px solid #ccc;
     }
 
     button {
-      width: 100%;
-      padding: 14px;
-      border: 0;
-      border-radius: 8px;
-      margin-top: 12px;
-      font-size: 15px;
-      font-weight: bold;
+      background: #1769aa;
+      color: white;
+      border: none;
       cursor: pointer;
+      margin-top: 12px;
     }
 
-    .start { background: #16a34a; color: white; }
-    .stop { background: #dc2626; color: white; }
-    .admin { background: #343434; color: white; }
-    .status { color: #aaa; margin: 12px 0; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
 
-    #reader {
-      width: 100%;
-      overflow: hidden;
-      border-radius: 10px;
-    }
+    #reader { width: 100%; margin-top: 18px; }
 
     #result {
-      padding: 14px;
-      border-radius: 8px;
-      background: #292929;
-      margin-top: 12px;
+      padding: 13px;
+      margin-top: 15px;
+      border-radius: 7px;
+      text-align: center;
+      font-weight: bold;
       overflow-wrap: anywhere;
     }
 
-    .success { color: #86efac; }
-    .error { color: #fca5a5; }
+    .success { background: #d9ead3; color: #274e13; }
+    .error { background: #f4cccc; color: #990000; }
+    .info { background: #d9eaf7; color: #134f75; }
+
+    .admin-button { background: #555; margin-top: 22px; }
+
+    .small {
+      text-align: center;
+      font-size: 12px;
+      color: #666;
+      margin-top: 14px;
+    }
   </style>
 </head>
 
 <body>
 <div class="container">
-  <h1>JAVA Attendance Scanner</h1>
-  <p class="subtitle">QR Code Attendance System</p>
 
-  <div class="panel">
-    <label for="attendanceDay">Attendance Day</label>
-    <select id="attendanceDay">
-      <option value="1">Day 1</option>
-      <option value="2">Day 2</option>
-      <option value="3">Day 3</option>
-      <option value="4">Day 4</option>
-    </select>
+  <h1>QR Attendance System</h1>
 
-    <label for="session">Attendance Session</label>
-    <select id="session">
-      <option value="MORNING_IN">Morning IN</option>
-      <option value="MORNING_OUT">Morning OUT</option>
-      <option value="AFTERNOON_IN">Afternoon IN</option>
-      <option value="AFTERNOON_OUT">Afternoon OUT</option>
-    </select>
+  <label for="day">Select Day</label>
+  <select id="day">
+    <option value="Day 1">Day 1</option>
+    <option value="Day 2">Day 2</option>
+    <option value="Day 3">Day 3</option>
+    <option value="Day 4">Day 4</option>
+  </select>
 
-    <button class="start" onclick="startScanner()">START CAMERA</button>
-    <button class="stop" onclick="stopScanner()">STOP CAMERA</button>
+  <label for="session">Select Attendance Session</label>
+  <select id="session">
+    <option value="MORNING_IN">Morning IN</option>
+    <option value="MORNING_OUT">Morning OUT</option>
+    <option value="AFTERNOON_IN">Afternoon IN</option>
+    <option value="AFTERNOON_OUT">Afternoon OUT</option>
+  </select>
 
-    <div class="status" id="connectionStatus">Checking connection...</div>
+  <button id="startButton" onclick="startScanner()">Start QR Scanner</button>
+  <button id="stopButton" onclick="stopScanner()" disabled>Stop Scanner</button>
+
+  <div id="reader"></div>
+
+  <div id="result" class="info">
+    Select the day and session, then start scanning.
   </div>
 
-  <div class="panel">
-    <div id="reader"></div>
-    <div id="result">Waiting for QR scan...</div>
+  <button class="admin-button" onclick="openAdmin()">
+    Manage Stored Records / Print Attendance
+  </button>
+
+  <div class="small">
+    Scan each member's QR code once per session.
   </div>
 
-  <div class="panel">
-    <button class="admin" onclick="openAdmin()">
-      MANAGE STORED RECORDS
-    </button>
-  </div>
 </div>
 
 <script>
   const API_URL =
-    "https://script.google.com/macros/s/AKfycbyTq6TBUfLDBaB-d7WKwFr7fFwuwb6T4asH8bSaxI0G0WEehl_s51FxzMSUECkPkv8bLg/exec";
+    'https://script.google.com/macros/s/AKfycbzjBRPXGQtmGY4c8XVn9d7nsdSEgyi2aVxEfznHiz6H-0IM_QbGHohwR712el9kszUHnw/exec';
 
   let scanner = null;
   let scannerRunning = false;
-  let processing = false;
-  let lastScanned = '';
+  let scanLocked = false;
 
-  function apiCall(params) {
-    return new Promise(function(resolve, reject) {
-      const callbackName =
-        'jsonp_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+  function showResult(message, type) {
+    const result = document.getElementById('result');
+    result.textContent = message;
+    result.className = type;
+  }
 
-      const script = document.createElement('script');
-      const query = new URLSearchParams(params);
+  function startScanner() {
+    if (scannerRunning) return;
 
-      query.set('callback', callbackName);
+    if (!window.Html5Qrcode) {
+      showResult('QR scanner library could not be loaded.', 'error');
+      return;
+    }
 
-      const timeout = setTimeout(function() {
-        cleanup();
-        reject(new Error('Connection timed out.'));
-      }, 15000);
+    scanner = new Html5Qrcode('reader');
 
-      function cleanup() {
-        clearTimeout(timeout);
-        delete window[callbackName];
-        if (script.parentNode) script.parentNode.removeChild(script);
-      }
-
-      window[callbackName] = function(data) {
-        cleanup();
-        resolve(data);
-      };
-
-      script.onerror = function() {
-        cleanup();
-        reject(new Error('Could not connect to attendance server.'));
-      };
-
-      script.src = API_URL + '?' + query.toString();
-      document.body.appendChild(script);
+    scanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 250, height: 250 } },
+      onScanSuccess,
+      function() {}
+    ).then(function() {
+      scannerRunning = true;
+      scanLocked = false;
+      document.getElementById('startButton').disabled = true;
+      document.getElementById('stopButton').disabled = false;
+      showResult('Scanner started. Scan a QR code.', 'info');
+    }).catch(function(error) {
+      showResult('Could not start camera. Allow camera access. ' + error, 'error');
     });
   }
 
-  async function checkConnection() {
-    const status = document.getElementById('connectionStatus');
-
-    try {
-      const result = await apiCall({ action: 'ping' });
-      status.textContent = result.success
-        ? 'Connected to attendance database'
-        : 'Connection problem';
-      status.className = 'status ' + (result.success ? 'success' : 'error');
-    } catch (error) {
-      status.textContent = error.message;
-      status.className = 'status error';
-    }
-  }
-
-  async function startScanner() {
-    if (scannerRunning) return;
-
-    try {
-      scanner = new Html5Qrcode('reader');
-
-      await scanner.start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 250, height: 250 } },
-        onScanSuccess,
-        function() {}
-      );
-
-      scannerRunning = true;
-      showResult('Camera started. Scan a student QR code.', 'success');
-
-    } catch (error) {
-      showResult('Unable to start camera: ' + error, 'error');
-    }
-  }
-
-  async function stopScanner() {
+  function stopScanner() {
     if (!scanner || !scannerRunning) return;
 
-    try {
-      await scanner.stop();
-      await scanner.clear();
+    scanner.stop().then(function() {
       scannerRunning = false;
-      showResult('Camera stopped.', '');
-    } catch (error) {
-      showResult('Unable to stop camera: ' + error, 'error');
-    }
+      document.getElementById('startButton').disabled = false;
+      document.getElementById('stopButton').disabled = true;
+      showResult('Scanner stopped.', 'info');
+    }).catch(function(error) {
+      showResult('Could not stop scanner: ' + error, 'error');
+    });
   }
 
-  async function onScanSuccess(decodedText) {
-    if (processing || decodedText === lastScanned) return;
+  function onScanSuccess(decodedText) {
+    if (scanLocked) return;
 
-    processing = true;
-    lastScanned = decodedText;
+    scanLocked = true;
 
-    const studentId = decodedText.trim();
-    const day = document.getElementById('attendanceDay').value;
+    const studentId = String(decodedText).trim();
+    const day = document.getElementById('day').value;
     const session = document.getElementById('session').value;
 
-    showResult('Recording attendance...', '');
+    showResult('Recording attendance for ' + studentId + '...', 'info');
+    sendAttendance(studentId, day, session);
+  }
 
-    try {
-      const result = await apiCall({
-        action: 'record',
-        id: studentId,
-        day: day,
-        session: session
-      });
+  function sendAttendance(studentId, day, session) {
+    const callbackName =
+      'attendanceCallback_' + Date.now() + '_' +
+      Math.floor(Math.random() * 100000);
 
-      if (!result.success) {
-        showResult(result.message || 'Attendance failed.', 'error');
+    const script = document.createElement('script');
+
+    const timeout = setTimeout(function() {
+      cleanup();
+      showResult('Request timed out. Try scanning again.', 'error');
+      scanLocked = false;
+    }, 20000);
+
+    function cleanup() {
+      clearTimeout(timeout);
+      delete window[callbackName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    window[callbackName] = function(response) {
+      cleanup();
+
+      if (response && response.success) {
+        showResult(
+          'SUCCESS! ' + response.name +
+          ' | ' + response.day +
+          ' | ' + response.session +
+          ' | ' + response.status +
+          ' | ' + response.time,
+          'success'
+        );
       } else {
         showResult(
-          'ATTENDANCE RECORDED\n' +
-          'Name: ' + result.name + '\n' +
-          'Student ID: ' + result.studentId + '\n' +
-          'Day: ' + result.day + '\n' +
-          'Session: ' + result.session + '\n' +
-          'Time: ' + result.time + '\n' +
-          'Status: ' + result.status,
-          'success'
+          response && response.message
+            ? response.message
+            : 'Could not record attendance.',
+          'error'
         );
       }
 
-    } catch (error) {
-      showResult(error.message, 'error');
-    }
+      setTimeout(function() {
+        scanLocked = false;
+      }, 2500);
+    };
 
-    setTimeout(function() {
-      processing = false;
-      lastScanned = '';
-    }, 2500);
-  }
+    const url = API_URL +
+      '?action=scan' +
+      '&studentId=' + encodeURIComponent(studentId) +
+      '&day=' + encodeURIComponent(day) +
+      '&session=' + encodeURIComponent(session) +
+      '&callback=' + encodeURIComponent(callbackName) +
+      '&_=' + Date.now();
 
-  function showResult(text, type) {
-    const result = document.getElementById('result');
-    result.textContent = text;
-    result.className = type || '';
-    result.style.whiteSpace = 'pre-line';
+    script.src = url;
+
+    script.onerror = function() {
+      cleanup();
+      showResult('Could not connect to the attendance server.', 'error');
+      scanLocked = false;
+    };
+
+    document.body.appendChild(script);
   }
 
   function openAdmin() {
     window.open(API_URL + '?page=admin', '_blank');
   }
-
-  checkConnection();
 </script>
 </body>
 </html>
