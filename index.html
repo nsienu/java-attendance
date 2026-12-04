@@ -3,732 +3,286 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101010">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>JAVA Attendance Scanner</title>
 
   <script src="https://unpkg.com/html5-qrcode"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; }
 
     body {
-      font-family: Arial, Helvetica, sans-serif;
-      background: #101010;
+      margin: 0;
+      padding: 20px;
+      background: #080808;
       color: #fff;
-      min-height: 100vh;
-      padding: 18px;
+      font-family: Arial, sans-serif;
     }
 
     .container {
-      width: 100%;
-      max-width: 520px;
+      max-width: 600px;
       margin: auto;
-    }
-
-    header {
       text-align: center;
-      padding: 22px 10px;
     }
 
-    .logo {
-      width: 65px;
-      height: 65px;
-      border: 2px solid white;
-      border-radius: 50%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin: 0 auto 12px;
-      font-size: 25px;
-      font-weight: 900;
-    }
+    h1 { margin-bottom: 8px; }
 
-    header h1 {
-      font-size: 28px;
-      letter-spacing: 5px;
-    }
-
-    header p {
-      color: #999;
-      font-size: 12px;
-      margin-top: 7px;
-      letter-spacing: 2px;
+    .subtitle {
+      color: #aaa;
+      margin-bottom: 22px;
     }
 
     .panel {
-      background: #1b1b1b;
+      background: #181818;
       border: 1px solid #333;
-      border-radius: 16px;
+      border-radius: 14px;
       padding: 18px;
-      margin-bottom: 16px;
-    }
-
-    .section-title {
-      font-size: 12px;
-      color: #aaa;
-      letter-spacing: 2px;
-      margin-bottom: 12px;
-      font-weight: bold;
-    }
-
-    #clock {
-      font-size: 25px;
-      font-weight: bold;
-      text-align: center;
-    }
-
-    #date {
-      text-align: center;
-      color: #999;
-      font-size: 13px;
-      margin-top: 5px;
+      margin: 16px 0;
     }
 
     label {
       display: block;
-      font-size: 12px;
-      color: #aaa;
-      margin-bottom: 8px;
-      letter-spacing: 1px;
+      text-align: left;
+      margin: 12px 0 6px;
+      color: #ccc;
     }
 
-    select {
+    select, input {
       width: 100%;
-      padding: 14px;
-      border-radius: 10px;
-      border: 1px solid #444;
-      background: #111;
+      padding: 13px;
+      background: #292929;
       color: white;
-      font-size: 15px;
-      outline: none;
-    }
-
-    #reader {
-      width: 100%;
-      overflow: hidden;
-      border-radius: 12px;
-      background: #000;
-    }
-
-    #reader video {
-      border-radius: 12px;
-      object-fit: cover;
-    }
-
-    #reader img {
-      display: none;
-    }
-
-    .camera-buttons {
-      display: flex;
-      gap: 10px;
-      margin-top: 12px;
+      border: 1px solid #555;
+      border-radius: 8px;
+      font-size: 16px;
     }
 
     button {
-      border: none;
-      border-radius: 10px;
+      width: 100%;
       padding: 14px;
-      font-size: 14px;
+      border: 0;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 15px;
       font-weight: bold;
       cursor: pointer;
     }
 
-    button:disabled {
-      opacity: .45;
-      cursor: not-allowed;
-    }
+    .start { background: #16a34a; color: white; }
+    .stop { background: #dc2626; color: white; }
+    .admin { background: #343434; color: white; }
+    .status { color: #aaa; margin: 12px 0; }
 
-    .primary {
-      background: white;
-      color: black;
-      flex: 1;
-    }
-
-    .secondary {
-      background: #333;
-      color: white;
-      flex: 1;
-      border: 1px solid #555;
-    }
-
-    .status {
-      padding: 13px;
+    #reader {
+      width: 100%;
+      overflow: hidden;
       border-radius: 10px;
-      background: #252525;
-      color: #bbb;
-      text-align: center;
-      font-size: 13px;
-      margin-top: 13px;
-      line-height: 1.5;
     }
 
-    .status.success {
-      background: #12351f;
-      color: #7dffa3;
+    #result {
+      padding: 14px;
+      border-radius: 8px;
+      background: #292929;
+      margin-top: 12px;
+      overflow-wrap: anywhere;
     }
 
-    .status.error {
-      background: #401b1b;
-      color: #ff9b9b;
-    }
-
-    .status.warning {
-      background: #3c3013;
-      color: #ffdb78;
-    }
-
-    .student-name {
-      font-size: 21px;
-      font-weight: bold;
-      text-align: center;
-      margin-top: 8px;
-    }
-
-    .student-id {
-      text-align: center;
-      color: #aaa;
-      font-size: 13px;
-      margin-top: 5px;
-    }
-
-    .record-details {
-      margin-top: 15px;
-      border-top: 1px solid #333;
-      padding-top: 12px;
-      font-size: 13px;
-      line-height: 2;
-      color: #ccc;
-    }
-
-    .record-details strong {
-      color: white;
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    .footer {
-      text-align: center;
-      color: #666;
-      font-size: 11px;
-      padding: 15px 0;
-      letter-spacing: 1px;
-    }
-
-    @media (max-width: 380px) {
-      body {
-        padding: 10px;
-      }
-
-      header h1 {
-        font-size: 24px;
-      }
-
-      .panel {
-        padding: 14px;
-      }
-
-      button {
-        padding: 12px 8px;
-        font-size: 12px;
-      }
-    }
+    .success { color: #86efac; }
+    .error { color: #fca5a5; }
   </style>
 </head>
 
 <body>
-  <main class="container">
+<div class="container">
+  <h1>JAVA Attendance Scanner</h1>
+  <p class="subtitle">QR Code Attendance System</p>
 
-    <header>
-      <div class="logo">J</div>
-      <h1>JAVA</h1>
-      <p>ORGANIZATION ATTENDANCE SYSTEM</p>
-    </header>
+  <div class="panel">
+    <label for="attendanceDay">Attendance Day</label>
+    <select id="attendanceDay">
+      <option value="1">Day 1</option>
+      <option value="2">Day 2</option>
+      <option value="3">Day 3</option>
+      <option value="4">Day 4</option>
+    </select>
 
-    <section class="panel">
-      <div class="section-title">CURRENT DATE AND TIME</div>
-      <div id="clock">--:--:--</div>
-      <div id="date">Loading date...</div>
-    </section>
+    <label for="session">Attendance Session</label>
+    <select id="session">
+      <option value="MORNING_IN">Morning IN</option>
+      <option value="MORNING_OUT">Morning OUT</option>
+      <option value="AFTERNOON_IN">Afternoon IN</option>
+      <option value="AFTERNOON_OUT">Afternoon OUT</option>
+    </select>
 
-    <section class="panel">
-      <div class="section-title">SELECT ATTENDANCE DAY AND SESSION</div>
+    <button class="start" onclick="startScanner()">START CAMERA</button>
+    <button class="stop" onclick="stopScanner()">STOP CAMERA</button>
 
-      <label for="attendanceDay">SELECT DAY</label>
-      <select id="attendanceDay">
-        <option value="1">DAY 1</option>
-        <option value="2">DAY 2</option>
-        <option value="3">DAY 3</option>
-        <option value="4">DAY 4</option>
-      </select>
+    <div class="status" id="connectionStatus">Checking connection...</div>
+  </div>
 
-      <label for="session" style="margin-top:14px;">SELECT SESSION</label>
-      <select id="session">
-        <option value="MORNING_IN">MORNING IN — 7:00 AM</option>
-        <option value="MORNING_OUT">MORNING OUT — 12:00 PM</option>
-        <option value="AFTERNOON_IN">AFTERNOON IN — 1:00 PM</option>
-        <option value="AFTERNOON_OUT">AFTERNOON OUT — 4:00 PM</option>
-      </select>
-    </section>
+  <div class="panel">
+    <div id="reader"></div>
+    <div id="result">Waiting for QR scan...</div>
+  </div>
 
-    <section class="panel">
-      <div class="section-title">SCAN STUDENT QR CODE</div>
-
-      <div id="reader"></div>
-
-      <div class="camera-buttons">
-        <button class="primary" id="startBtn" onclick="startCamera()">
-          START CAMERA
-        </button>
-
-        <button class="secondary" id="stopBtn" onclick="stopCamera()" disabled>
-          STOP CAMERA
-        </button>
-      </div>
-
-      <div class="status" id="cameraStatus">
-        Camera is not running. Press START CAMERA.
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="section-title">ATTENDANCE RESULT</div>
-
-      <div id="result">
-        <div class="status">Waiting for QR code scan...</div>
-      </div>
-    </section>
-
-    <div class="footer">
-      JAVA ORGANIZATION · ATTENDANCE MANAGEMENT
-    </div>
-
-  </main>
+  <div class="panel">
+    <button class="admin" onclick="openAdmin()">
+      MANAGE STORED RECORDS
+    </button>
+  </div>
+</div>
 
 <script>
-  // ==========================================
-  // GOOGLE APPS SCRIPT WEB APP URL
-  // ==========================================
-
-  
-const API_URL =
-  "https://script.google.com/macros/s/AKfycbyCigw2YdH8z6brleYnOd3ocoLyjTrIodHsSJdqhSY5Yq-KyH6PYs5hZgZJNYv31Vg9Gg/exec";
-
-
-  // ==========================================
-  // APPLICATION SETTINGS
-  // ==========================================
+  const API_URL =
+    "https://script.google.com/macros/s/AKfycbxbnd6Oc2psabqw_vWeWrzUx4JnQ_ruB6zrEPFJieje0pMgnZuErVnymOATiGx5hzFk-Q/exec";
 
   let scanner = null;
-  let cameraRunning = false;
+  let scannerRunning = false;
   let processing = false;
-  let cameras = [];
-  let currentCameraIndex = 0;
-  let lastScannedId = "";
-
-  const reader = document.getElementById("reader");
-  const startBtn = document.getElementById("startBtn");
-  const stopBtn = document.getElementById("stopBtn");
-  const cameraStatus = document.getElementById("cameraStatus");
-  const result = document.getElementById("result");
-
-  // ==========================================
-  // PHILIPPINE DATE AND TIME
-  // ==========================================
-
-  function updateClock() {
-    const now = new Date();
-
-    document.getElementById("clock").textContent =
-      new Intl.DateTimeFormat("en-PH", {
-        timeZone: "Asia/Manila",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: true
-      }).format(now);
-
-    document.getElementById("date").textContent =
-      new Intl.DateTimeFormat("en-PH", {
-        timeZone: "Asia/Manila",
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric"
-      }).format(now);
-  }
-
-  updateClock();
-  setInterval(updateClock, 1000);
-
-  // ==========================================
-  // JSONP API CONNECTION
-  // ==========================================
+  let lastScanned = '';
 
   function apiCall(params) {
-    return new Promise((resolve, reject) => {
+    return new Promise(function(resolve, reject) {
       const callbackName =
-        "javaCallback_" + Date.now() + "_" +
-        Math.floor(Math.random() * 100000);
+        'jsonp_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
 
-      const script = document.createElement("script");
-      const query = new URLSearchParams({
-        ...params,
-        callback: callbackName
-      });
+      const script = document.createElement('script');
+      const query = new URLSearchParams(params);
 
-      let finished = false;
+      query.set('callback', callbackName);
 
-      const timeout = setTimeout(() => {
-        finish();
-        reject(new Error("Connection timed out. Please check your internet or Apps Script deployment."));
+      const timeout = setTimeout(function() {
+        cleanup();
+        reject(new Error('Connection timed out.'));
       }, 15000);
 
-      function finish() {
-        if (finished) return;
-        finished = true;
-
+      function cleanup() {
         clearTimeout(timeout);
         delete window[callbackName];
-
-        if (script.parentNode) {
-          script.parentNode.removeChild(script);
-        }
+        if (script.parentNode) script.parentNode.removeChild(script);
       }
 
       window[callbackName] = function(data) {
-        finish();
+        cleanup();
         resolve(data);
       };
 
       script.onerror = function() {
-        finish();
-        reject(new Error("Unable to connect to the attendance server."));
+        cleanup();
+        reject(new Error('Could not connect to attendance server.'));
       };
 
-      script.src = API_URL + "?" + query.toString();
+      script.src = API_URL + '?' + query.toString();
       document.body.appendChild(script);
     });
   }
 
-  // ==========================================
-  // CHECK SERVER CONNECTION
-  // ==========================================
-
   async function checkConnection() {
+    const status = document.getElementById('connectionStatus');
+
     try {
-      const data = await apiCall({
-        action: "ping"
+      const result = await apiCall({ action: 'ping' });
+      status.textContent = result.success
+        ? 'Connected to attendance database'
+        : 'Connection problem';
+      status.className = 'status ' + (result.success ? 'success' : 'error');
+    } catch (error) {
+      status.textContent = error.message;
+      status.className = 'status error';
+    }
+  }
+
+  async function startScanner() {
+    if (scannerRunning) return;
+
+    try {
+      scanner = new Html5Qrcode('reader');
+
+      await scanner.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        onScanSuccess,
+        function() {}
+      );
+
+      scannerRunning = true;
+      showResult('Camera started. Scan a student QR code.', 'success');
+
+    } catch (error) {
+      showResult('Unable to start camera: ' + error, 'error');
+    }
+  }
+
+  async function stopScanner() {
+    if (!scanner || !scannerRunning) return;
+
+    try {
+      await scanner.stop();
+      await scanner.clear();
+      scannerRunning = false;
+      showResult('Camera stopped.', '');
+    } catch (error) {
+      showResult('Unable to stop camera: ' + error, 'error');
+    }
+  }
+
+  async function onScanSuccess(decodedText) {
+    if (processing || decodedText === lastScanned) return;
+
+    processing = true;
+    lastScanned = decodedText;
+
+    const studentId = decodedText.trim();
+    const day = document.getElementById('attendanceDay').value;
+    const session = document.getElementById('session').value;
+
+    showResult('Recording attendance...', '');
+
+    try {
+      const result = await apiCall({
+        action: 'record',
+        id: studentId,
+        day: day,
+        session: session
       });
 
-      if (data && data.ok) {
-        cameraStatus.textContent =
-          "Connected to JAVA Attendance Database.";
-
-        cameraStatus.className = "status success";
+      if (!result.success) {
+        showResult(result.message || 'Attendance failed.', 'error');
       } else {
-        throw new Error(
-          data && data.message
-            ? data.message
-            : "Server did not respond correctly."
+        showResult(
+          'ATTENDANCE RECORDED\n' +
+          'Name: ' + result.name + '\n' +
+          'Student ID: ' + result.studentId + '\n' +
+          'Day: ' + result.day + '\n' +
+          'Session: ' + result.session + '\n' +
+          'Time: ' + result.time + '\n' +
+          'Status: ' + result.status,
+          'success'
         );
       }
-    } catch (error) {
-      cameraStatus.textContent =
-        "Server connection problem: " + error.message;
 
-      cameraStatus.className = "status error";
+    } catch (error) {
+      showResult(error.message, 'error');
     }
+
+    setTimeout(function() {
+      processing = false;
+      lastScanned = '';
+    }, 2500);
+  }
+
+  function showResult(text, type) {
+    const result = document.getElementById('result');
+    result.textContent = text;
+    result.className = type || '';
+    result.style.whiteSpace = 'pre-line';
+  }
+
+  function openAdmin() {
+    window.open(API_URL + '?page=admin', '_blank');
   }
 
   checkConnection();
-
-  // ==========================================
-  // CAMERA INITIALIZATION
-  // ==========================================
-
-  async function startCamera() {
-    if (cameraRunning) return;
-
-    if (!window.Html5Qrcode) {
-      cameraStatus.textContent =
-        "QR scanner library failed to load. Check your internet connection.";
-
-      cameraStatus.className = "status error";
-      return;
-    }
-
-    startBtn.disabled = true;
-
-    cameraStatus.textContent = "Starting camera...";
-    cameraStatus.className = "status";
-
-    try {
-      scanner = new Html5Qrcode("reader");
-
-      cameras = await Html5Qrcode.getCameras();
-
-      if (!cameras || cameras.length === 0) {
-        throw new Error("No camera was detected on this device.");
-      }
-
-      currentCameraIndex = findRearCamera(cameras);
-
-      await startSelectedCamera();
-
-      cameraRunning = true;
-      startBtn.disabled = true;
-      stopBtn.disabled = false;
-
-      cameraStatus.textContent =
-        "Camera is active. Point it at a student's QR code.";
-
-      cameraStatus.className = "status success";
-
-    } catch (error) {
-      cameraRunning = false;
-      startBtn.disabled = false;
-      stopBtn.disabled = true;
-
-      cameraStatus.textContent =
-        "Camera error: " + error.message +
-        " Make sure camera permission is allowed and open this site using HTTPS.";
-
-      cameraStatus.className = "status error";
-    }
-  }
-
-  function findRearCamera(cameraList) {
-    const index = cameraList.findIndex(camera =>
-      /back|rear|environment|world/i.test(camera.label)
-    );
-
-    return index >= 0 ? index : 0;
-  }
-
-  async function startSelectedCamera() {
-    const selectedCamera = cameras[currentCameraIndex];
-
-    await scanner.start(
-      selectedCamera.id,
-      {
-        fps: 10,
-        qrbox: function(viewfinderWidth, viewfinderHeight) {
-          const size = Math.min(
-            viewfinderWidth,
-            viewfinderHeight,
-            280
-          );
-
-          return {
-            width: size,
-            height: size
-          };
-        },
-        aspectRatio: 1.0
-      },
-      onScanSuccess,
-      function() {
-        // Ignore frames without a QR code.
-      }
-    );
-  }
-
-  // ==========================================
-  // SWITCH CAMERA
-  // ==========================================
-
-  async function switchCamera() {
-    if (!scanner || cameras.length < 2) {
-      cameraStatus.textContent =
-        "No second camera is available on this device.";
-
-      cameraStatus.className = "status warning";
-      return;
-    }
-
-    try {
-      if (scanner.isScanning) {
-        await scanner.stop();
-      }
-
-      currentCameraIndex =
-        (currentCameraIndex + 1) % cameras.length;
-
-      await startSelectedCamera();
-
-      cameraStatus.textContent =
-        "Switched camera: " + cameras[currentCameraIndex].label;
-
-      cameraStatus.className = "status success";
-
-    } catch (error) {
-      cameraStatus.textContent =
-        "Unable to switch camera: " + error.message;
-
-      cameraStatus.className = "status error";
-    }
-  }
-
-  // ==========================================
-  // STOP CAMERA
-  // ==========================================
-
-  async function stopCamera() {
-    try {
-      if (scanner && scanner.isScanning) {
-        await scanner.stop();
-      }
-
-      cameraRunning = false;
-      processing = false;
-
-      startBtn.disabled = false;
-      stopBtn.disabled = true;
-
-      cameraStatus.textContent = "Camera stopped.";
-      cameraStatus.className = "status";
-
-    } catch (error) {
-      cameraStatus.textContent =
-        "Unable to stop camera: " + error.message;
-
-      cameraStatus.className = "status error";
-    }
-  }
-
-  // ==========================================
-  // QR CODE SCANNING
-  // ==========================================
-
-  async function onScanSuccess(decodedText) {
-    if (processing) return;
-
-    const studentId = decodedText.trim().toUpperCase();
-
-    // QR codes should contain student IDs, e.g. JAVA001.
-    if (!/^JAVA\d+$/i.test(studentId)) {
-      showResult(
-        "Invalid QR Code",
-        "This QR code does not contain a valid JAVA student ID.",
-        "error"
-      );
-      return;
-    }
-
-    processing = true;
-    lastScannedId = studentId;
-
-    const selectedSession =
-      document.getElementById("session").value;
-
-    showResult(
-      "Processing Attendance",
-      "Student ID: " + escapeHTML(studentId) +
-      "<br>Please wait while we save the attendance.",
-      ""
-    );
-
-    try {
-      const data = await apiCall({
-        action: "record",
-        id: studentId,
-        day: document.getElementById("attendanceDay").value,
-        session: selectedSession
-      });
-
-      if (!data || !data.ok) {
-        const duplicate = data && data.duplicate;
-
-        showResult(
-          duplicate ? "ALREADY SCAN ONCE" : "Attendance Not Saved",
-          escapeHTML(
-            data && data.message
-              ? data.message
-              : "The attendance could not be recorded."
-          ),
-          duplicate ? "warning" : "error"
-        );
-
-      } else {
-        const statusText = data.late ? "LATE" : "ON TIME";
-
-        showResult(
-          "Attendance Recorded!",
-          `
-            <div class="student-name">
-              ${escapeHTML(data.name || "JAVA Member")}
-            </div>
-
-            <div class="student-id">
-              ${escapeHTML(data.studentId || studentId)}
-            </div>
-
-            <div class="record-details">
-              <div>Selected Day: <strong>DAY ${escapeHTML(data.day || document.getElementById("attendanceDay").value)}</strong></div>
-              <div>Session: <strong>${escapeHTML(data.session || selectedSession)}</strong></div>
-              <div>Date: <strong>${escapeHTML(data.date || "")}</strong></div>
-              <div>Time: <strong>${escapeHTML(data.time || "")}</strong></div>
-              <div>Status: <strong>${escapeHTML(data.status || statusText)}</strong></div>
-            </div>
-          `,
-          "success"
-        );
-      }
-
-    } catch (error) {
-      showResult(
-        "Connection Error",
-        escapeHTML(error.message),
-        "error"
-      );
-
-    } finally {
-      processing = false;
-    }
-  }
-
-  // ==========================================
-  // DISPLAY RESULTS
-  // ==========================================
-
-  function showResult(title, message, type) {
-    const className = type
-      ? "status " + type
-      : "status";
-
-    result.innerHTML = `
-      <div class="${className}">
-        <strong>${escapeHTML(title)}</strong>
-        <div style="margin-top:8px;">
-          ${message}
-        </div>
-      </div>
-    `;
-  }
-
-  // ==========================================
-  // BASIC HTML ESCAPING
-  // ==========================================
-
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[char]);
-  }
-
 </script>
-
 </body>
 </html>
